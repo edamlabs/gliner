@@ -80,8 +80,8 @@ impl LabelCache {
     }
 }
 
-#[cfg(test)]
 #[allow(clippy::cast_precision_loss)]
+#[cfg(test)]
 mod tests {
     use std::cell::RefCell;
     use std::num::NonZeroUsize;

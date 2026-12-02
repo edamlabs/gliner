@@ -21,7 +21,7 @@ EXPORT = uv run -q --project tools/export python
 MAINTAIN = uv run -q --project tools
 SCRIPTS = tools/upstream.py tools/models.py tests/tools
 ARGS = $(filter-out $(firstword $(MAKECMDGOALS)),$(MAKECMDGOALS))
-.PHONY: help install toolchain tools hooks export fixture tiny serve build fmt lint bounds test backends bench smoke coverage licenses models pytest gates check image image-train up down release docs docs-serve
+.PHONY: help install toolchain tools hooks export fixture tiny serve build fmt lint law bounds test backends bench smoke coverage licenses models pytest gates check image image-train up down release docs docs-serve
 
 help:  ## list targets
 	@awk 'BEGIN{FS=":.*##"} /^[a-z][a-zA-Z0-9_-]*:.*##/{printf "  \033[32m%-10s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
@@ -67,6 +67,9 @@ fmt:  ## format the tree
 lint:  ## rustfmt check + clippy, warnings are errors
 	@cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
 
+law:  ## e-law: the house law over the crate, the tests and the maintenance tools
+	@uv run -q --project tools law check
+
 bounds:  ## inner layers never import outer ones: schema ← config ← core ← runtime ← api
 	@! grep -rnE 'crate::(config|core|runtime|api|logger)' src/schema \
 	  && ! grep -rnE 'crate::(schema|core|runtime|api|logger)' src/config \
@@ -105,7 +108,7 @@ gates:  ## every vars.* a workflow reads is declared inert (false or empty) in .
 	  for gate in $$used; do grep -qE "^$$gate=(false)?( |$$)" .github/ci.vars.example || { echo "gate $$gate is undeclared or ships enabled"; exit 1; }; done; \
 	  ! grep -E '^[A-Z_]+=' .github/ci.vars.example | grep -qvE '^[A-Z_]+=(false)?( |$$)' && printf '\033[32mgates ok\033[0m\n'
 
-check: lint bounds gates test pytest  ## the local gate
+check: lint law bounds gates test pytest  ## the local gate
 
 image:  ## build the runtime image → $(IMAGE)
 	@docker build -f docker/Dockerfile -t $(IMAGE) .

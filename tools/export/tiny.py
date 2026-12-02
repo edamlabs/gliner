@@ -8,6 +8,7 @@ sigmoid(token count of the label) on every label; wider spans fall far below any
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Final
 
@@ -126,7 +127,7 @@ class TinyArtifact:
             "files": {name: self._run_digest(name) for name in FILES},
         }
         (self._out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-        print(json.dumps({"out": str(self._out), "files": len(FILES) + 1}))
+        sys.stdout.write(json.dumps({"out": str(self._out), "files": len(FILES) + 1}) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -16,11 +17,11 @@ def hub_config() -> Path:
 
 
 @pytest.fixture
-def hub() -> Callable[[str], Any]:
+def hub() -> Callable[[str], object]:
     """The Hub's public API replayed from a fixture: a search keyed by its track, a model or a file by its path."""
     responses = json.loads((RESOURCES / "hub" / "responses.json").read_text())
 
-    def get(url: str) -> Any:
+    def get(url: str) -> object:
         parts = urlsplit(url)
         query = parse_qs(parts.query)
         track = "&".join(f"{key}={query[key][0]}" for key in QUERY if key in query)
@@ -35,7 +36,7 @@ def locks() -> Path:
     return RESOURCES / "upstream"
 
 
-NOW = 1792540800.0  # 2026-10-21T00:00:00Z
+NOW = datetime(2026, 10, 21, tzinfo=UTC).timestamp()
 
 
 @pytest.fixture

@@ -35,7 +35,7 @@ HEADER: Final = (
     "|---|---|---|---|---|---|---|",
 )
 
-type Get = Callable[[str], Any]
+type Get = Callable[[str], object]
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,7 +61,7 @@ class Candidate:
     supported: bool
 
 
-def get_json(url: str) -> Any:
+def get_json(url: str) -> object:
     """A JSON GET; a missing, gated or private resource answers None — absence is data, not a crash."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
@@ -72,6 +72,24 @@ def get_json(url: str) -> Any:
         if error.code not in ABSENT:
             raise
         return None
+
+
+def mapping(value: object) -> Mapping[str, Any] | None:
+    """The Hub's JSON object, or None when the answer is absent or of another shape."""
+    match value:
+        case Mapping() as found:
+            return found
+        case _:
+            return None
+
+
+def models(value: object) -> list[Mapping[str, Any]]:
+    """The objects of a Hub JSON list; absence is an empty list."""
+    match value:
+        case list() as items:
+            return [found for item in items if (found := mapping(item)) is not None]
+        case _:
+            return []
 
 
 def load(path: Path) -> Watch:
@@ -131,7 +149,7 @@ def _keep(model: Mapping[str, Any], track: Mapping[str, Any], since: str, watch:
 
 
 def _candidate(model: Mapping[str, Any], get: Get) -> Candidate:
-    name, supported = architecture(get(f"{HUB}/{model['id']}/resolve/main/gliner_config.json"))
+    name, supported = architecture(mapping(get(f"{HUB}/{model['id']}/resolve/main/gliner_config.json")))
     return Candidate(
         id=model["id"],
         created=created_of(model)[:10],
@@ -146,13 +164,13 @@ def _candidate(model: Mapping[str, Any], get: Get) -> Candidate:
 def candidates(watch: Watch, get: Get) -> list[Candidate]:
     """Every tracked model newer than the base, deduplicated across tracks; servable here first, then newest first."""
     ### Without the base's date every model would count as newer: absence is an error here.
-    if (base := get(f"{HUB}/api/models/{watch.base}")) is None:
+    if (base := mapping(get(f"{HUB}/api/models/{watch.base}"))) is None:
         raise LookupError(f"the served base {watch.base} is not on the Hub")
     since = created_of(base)
     found = {
         model["id"]: model
         for track in watch.tracks
-        for model in get(search_url(track)) or ()
+        for model in models(get(search_url(track)))
         if _keep(model, track, since, watch)
     }
     with concurrent.futures.ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
@@ -178,7 +196,7 @@ def run(config: Path, output: Path, get: Get) -> int:
     """Write the report; the exit code says whether there is anything new."""
     found = candidates(load(config), get)
     output.write_text("\n".join(report(found)) + "\n" if found else "No GLiNER-family model newer than the base.\n")
-    print(f"{len(found)} candidates")
+    sys.stdout.write(f"{len(found)} candidates" + "\n")
     return FINDINGS_EXIT if found else 0
 
 

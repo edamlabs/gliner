@@ -1,0 +1,2 @@
+catalog = ["eager", "rust/eager"]
+roots = ["src", "tests", "tools/models.py", "tools/upstream.py"]

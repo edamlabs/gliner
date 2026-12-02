@@ -215,7 +215,7 @@ def run(base: Path, head: Path, output: Path, surface: Surface, notes: Callable[
     (output / "release-notes.md").write_text("\n".join(notes(m) for m in moves if m.name in declared))
     (output / "api-added.txt").write_text("".join(f"{line}\n" for added, _ in apis for line in added))
     (output / "api-removed.txt").write_text("".join(f"{line}\n" for _, removed in apis for line in removed))
-    print(f"{len(moves)} packages moved, {sum(len(added) for added, _ in apis)} API items added")
+    sys.stdout.write(f"{len(moves)} packages moved, {sum(len(added) for added, _ in apis)} API items added" + "\n")
     return 0
 
 

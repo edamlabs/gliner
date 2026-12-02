@@ -27,6 +27,7 @@ hooks = [
 repo = "local"
 hooks = [
   { id = "lint", name = "rustfmt + clippy (warnings are errors)", entry = "make -s lint", language = "system", types_or = ["rust", "toml"], pass_filenames = false },
+  { id = "law", name = "e-law", entry = "make -s law", language = "system", types_or = ["python", "rust"], pass_filenames = false },
   { id = "bounds", name = "layer boundaries", entry = "make -s bounds", language = "system", types = ["rust"], pass_filenames = false },
   { id = "test", name = "unit and integration tests (model-free)", entry = "make -s test ARGS=--quiet", language = "system", types_or = ["rust", "toml", "json"], pass_filenames = false },
   { id = "gates", name = "workflow gates declared and disabled", entry = "make -s gates", language = "system", files = '^\.github/', pass_filenames = false },

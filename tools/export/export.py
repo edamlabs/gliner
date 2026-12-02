@@ -9,6 +9,7 @@ Hugging Face id or a local dir (a trained version's checkpoint/, exported under 
 import argparse
 import hashlib
 import json
+import sys
 from importlib.metadata import version
 from pathlib import Path
 from typing import Final
@@ -136,7 +137,7 @@ class ArtifactExport:
         self._run_labels()
         self._run_files()
         self._run_manifest(self._run_verify())
-        print(json.dumps({"out": str(self._out), "files": len(FILES) + 1}))
+        sys.stdout.write(json.dumps({"out": str(self._out), "files": len(FILES) + 1}) + "\n")
 
 
 if __name__ == "__main__":
