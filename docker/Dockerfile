@@ -3,7 +3,7 @@
 # No model inside and nothing downloaded at run time: mount an artifact dir (`make export`) read-only at /models.
 
 ##### BASES #####
-ARG CHEF=lukemathwalker/cargo-chef:latest-rust-1.99-slim-trixie@sha256:c7b109b68df2196f7a8e5f370c4dfd5e4b5b98151f56c2a728887610dc8d1632
+ARG CHEF=lukemathwalker/cargo-chef:latest-rust-1.100-slim-trixie@sha256:20234e32ce2d4906ec279451b832300355b20557344506d0c638086b63a83ebb
 ARG RUNTIME=gcr.io/distroless/cc-debian13:nonroot@sha256:08476c244888bfb425bae1ae4dd7c17f093e972aab8426883d97f3c6f280f7c1
 
 ##### TOOLCHAIN #####
