@@ -9,6 +9,7 @@ step (transformers' PrinterCallback), the summary last, as JSON.
 import argparse
 import json
 import re
+import sys
 import tempfile
 from pathlib import Path
 from typing import Final
@@ -51,7 +52,8 @@ class TrainRun:
         examples = self._run_examples()
         model = GLiNER.from_pretrained(self._args.base)
         cuda = torch.cuda.is_available()
-        print(json.dumps({"examples": len(examples), "base": self._args.base, "cuda": cuda}), flush=True)
+        sys.stdout.write(json.dumps({"examples": len(examples), "base": self._args.base, "cuda": cuda}) + "\n")
+        sys.stdout.flush()
         with tempfile.TemporaryDirectory() as work:
             arguments = model.create_training_args(
                 output_dir=work,
@@ -68,7 +70,8 @@ class TrainRun:
             trainer = model.train_model(train_dataset=examples, eval_dataset=None, training_args=arguments)
         model.save_pretrained(self._args.out)
         summary = {"out": str(self._args.out), "examples": len(examples), "steps": trainer.state.global_step}
-        print(json.dumps(summary), flush=True)
+        sys.stdout.write(json.dumps(summary) + "\n")
+        sys.stdout.flush()
 
 
 if __name__ == "__main__":

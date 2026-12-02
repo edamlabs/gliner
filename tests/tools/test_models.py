@@ -25,17 +25,17 @@ from tools import models
     ],
     ids=["bi-span", "uni", "token", "splitter", "missing"],
 )
-def test_architecture_support(config: dict[str, Any] | None, expected: tuple[str, bool]) -> None:
+async def test_architecture_support(config: dict[str, Any] | None, expected: tuple[str, bool]) -> None:
     assert models.architecture(config) == expected
 
 
-def test_search_url_query() -> None:
+async def test_search_url_query() -> None:
     query = parse_qs(urlsplit(models.search_url({"author": "acme", "min_downloads": 5})).query)
     assert (query["author"], query["sort"], "min_downloads" in query) == (["acme"], ["createdAt"], False)
     assert {"createdAt", "downloads", "cardData", "safetensors"} <= set(query["expand[]"])
 
 
-def test_candidates_filtered_and_classified(hub_config: Path, hub: Callable[[str], Any]) -> None:
+async def test_candidates_filtered_and_classified(hub_config: Path, hub: Callable[[str], object]) -> None:
     found = models.candidates(models.load(hub_config), hub)
     assert [(c.id, c.license, c.supported) for c in found] == [
         ("acme/gliner-bi-large", "apache-2.0", True),
@@ -50,7 +50,7 @@ def test_candidates_filtered_and_classified(hub_config: Path, hub: Callable[[str
     )
 
 
-def test_report_table(hub_config: Path, hub: Callable[[str], Any]) -> None:
+async def test_report_table(hub_config: Path, hub: Callable[[str], object]) -> None:
     lines = models.report(models.candidates(models.load(hub_config), hub))
     assert lines[0] == "4 candidates, 1 servable here (bi-encoder, span mode, whitespace words, first sub-token)."
     assert lines[4].endswith("| 2025-09-01 | apache-2.0 | 50 | 530M | bi-encoder · span (markerV0) | yes |")
@@ -63,8 +63,8 @@ def test_report_table(hub_config: Path, hub: Callable[[str], Any]) -> None:
 @pytest.mark.parametrize(
     ("ignore", "expected"), [((), models.FINDINGS_EXIT), (("*",), 0)], ids=["candidates", "nothing-new"]
 )
-def test_run_exit(
-    hub_config: Path, hub: Callable[[str], Any], tmp_path: Path, ignore: tuple[str, ...], expected: int
+async def test_run_exit(
+    hub_config: Path, hub: Callable[[str], object], tmp_path: Path, ignore: tuple[str, ...], expected: int
 ) -> None:
     config = tmp_path / "models.toml"
     config.write_text(hub_config.read_text().replace('ignore = ["noise/*"]', f"ignore = {list(ignore)!r}"))
@@ -75,7 +75,7 @@ def test_run_exit(
     )
 
 
-def test_candidates_base_missing(hub_config: Path, hub: Callable[[str], Any], tmp_path: Path) -> None:
+async def test_candidates_base_missing(hub_config: Path, hub: Callable[[str], object], tmp_path: Path) -> None:
     config = tmp_path / "models.toml"
     config.write_text(hub_config.read_text().replace('base = "acme/gliner-bi-base"', 'base = "acme/gone"'))
     with pytest.raises(LookupError, match="acme/gone"):

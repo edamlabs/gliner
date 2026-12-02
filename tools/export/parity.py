@@ -7,8 +7,9 @@ train role passes an eval set's own.
 
 import argparse
 import json
+import sys
 from pathlib import Path
-from typing import Final
+from typing import Final, TypedDict
 
 from gliner import GLiNER
 
@@ -25,6 +26,14 @@ LABELS: Final = [
 THRESHOLD: Final = 0.5
 
 
+class Item(TypedDict):
+    """One text and the entities the model found in it."""
+
+    id: str
+    text: str
+    entities: list[dict[str, object]]
+
+
 class ParityFixture:
     """Reference predictions of one checkpoint, written as a fixture."""
 
@@ -35,13 +44,13 @@ class ParityFixture:
         self._model = GLiNER.from_pretrained(model_id)
         self._model.model.to("cpu").eval()
 
-    def _run_item(self, row: dict[str, str]) -> dict[str, object]:
+    def _run_item(self, row: dict[str, str]) -> Item:
         found = self._model.predict_entities(row["text"], self._labels, threshold=self._threshold)
         entities = [
             {"start": e["start"], "end": e["end"], "text": e["text"], "label": e["label"], "score": e["score"]}
             for e in found
         ]
-        return {"id": row["id"], "text": row["text"], "entities": entities}
+        return Item(id=row["id"], text=row["text"], entities=entities)
 
     ############################################################
 
@@ -51,7 +60,10 @@ class ParityFixture:
         fixture = {"model": self._id, "labels": self._labels, "threshold": self._threshold, "items": items}
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(fixture, ensure_ascii=False, indent=1) + "\n")
-        print(json.dumps({"out": str(out), "items": len(items), "entities": sum(len(i["entities"]) for i in items)}))
+        sys.stdout.write(
+            json.dumps({"out": str(out), "items": len(items), "entities": sum(len(i["entities"]) for i in items)})
+            + "\n"
+        )
 
 
 if __name__ == "__main__":
