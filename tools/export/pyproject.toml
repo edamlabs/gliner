@@ -5,14 +5,14 @@ description = "Export a GLiNER bi-encoder checkpoint to the ONNX artifact the Ru
 requires-python = ">=3.13"
 dependencies = [
     "gliner==0.2.30",
-    "onnx>=1.23.2",
+    "onnx>=1.24.0",
     "onnxruntime>=1.32.0",
     "torch>=2.9",
-    "transformers>=5.16.1,<5.23",
+    "transformers>=5.27.1,<5.28",
 ]
 
 [dependency-groups]
-dev = ["ruff>=0.17.6"]
+dev = ["ruff>=0.17.8"]
 
 [tool.uv]
 package = false
